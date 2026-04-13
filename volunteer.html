@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Volunteer Signup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="navbar">
+  <div><b>NRC Volunteers</b></div>
+  <div>
+    <a href="volunteer.html">Signup</a>
+    <a href="volunteer-events.html">My Events</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <h1>Available Events</h1>
+
+  <div id="list"></div>
+
+  <div id="form" style="display:none;">
+    <h3>Sign Up</h3>
+    <input id="vname" placeholder="Name">
+    <input id="vemail" placeholder="Email">
+    <input id="vphone" placeholder="Phone">
+    <button onclick="submit()">Submit</button>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+let selected = null;
+
+function openForm(i) {
+  selected = i;
+  document.getElementById("form").style.display = "block";
+}
+
+function submit() {
+  const name = document.getElementById("vname").value;
+  const email = document.getElementById("vemail").value;
+  const phone = document.getElementById("vphone").value;
+
+  const events = getEvents();
+  const e = events[selected];
+
+  if (e.volunteers.length >= e.capacity)
+    return alert("FULL");
+
+  if (e.volunteers.find(v => v.email === email))
+    return alert("Already signed up");
+
+  e.volunteers.push({ name, email, phone });
+
+  saveEvents(events);
+
+  alert("Signed up!");
+  document.getElementById("form").style.display = "none";
+
+  render();
+}
+
+function render() {
+  const events = getEvents();
+  const list = document.getElementById("list");
+
+  list.innerHTML = "";
+
+  events.forEach((e, i) => {
+
+    const full = e.volunteers.length >= e.capacity;
+
+    list.innerHTML += `
+      <div class="card">
+        <h3>${e.name}</h3>
+        <p>${e.date}</p>
+        <p>${e.volunteers.length} / ${e.capacity}</p>
+
+        ${full ? "<span class='full'>FULL</span>" : `<button onclick="openForm(${i})">Sign Up</button>`}
+      </div>
+    `;
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>

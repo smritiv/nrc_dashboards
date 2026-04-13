@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Events</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="navbar">
+  <div><b>My Schedule</b></div>
+  <div>
+    <a href="volunteer.html">Signup</a>
+    <a href="my-events.html">My Events</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <h1>View Your Events</h1>
+
+  <input id="email" placeholder="Enter your email">
+  <button onclick="load()">Load My Events</button>
+
+  <div id="list"></div>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+function load() {
+  const email = document.getElementById("email").value;
+  const events = getEvents();
+  const list = document.getElementById("list");
+
+  list.innerHTML = "";
+
+  let found = false;
+
+  events.forEach(e => {
+    e.volunteers.forEach(v => {
+      if (v.email === email) {
+        found = true;
+
+        list.innerHTML += `
+          <div class="card">
+            <h3>${e.name}</h3>
+            <p>${e.date}</p>
+          </div>
+        `;
+      }
+    });
+  });
+
+  if (!found) {
+    list.innerHTML = "<p>No events found for this email.</p>";
+  }
+}
+</script>
+
+</body>
+</html>

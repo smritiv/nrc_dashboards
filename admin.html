@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="navbar">
+  <div><b>NRC Admin</b></div>
+  <div>
+    <a href="admin.html">Admin</a>
+    <a href="volunteer.html">Volunteer Signup</a>
+    <a href="my-events.html">My Events</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <h1>Admin Dashboard</h1>
+
+  <h3>Create Event</h3>
+  <input id="name" placeholder="Event name">
+  <input id="date" type="date">
+  <input id="capacity" type="number" placeholder="Capacity">
+  <button onclick="addEvent()">Add</button>
+
+  <h2>Events</h2>
+  <div id="list"></div>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+function addEvent() {
+  const name = document.getElementById("name").value;
+  const date = document.getElementById("date").value;
+  const capacity = document.getElementById("capacity").value;
+
+  if (!name || !date || !capacity) return alert("Fill all fields");
+
+  const events = getEvents();
+
+  events.push({
+    name,
+    date,
+    capacity: Number(capacity),
+    volunteers: []
+  });
+
+  saveEvents(events);
+
+  document.getElementById("name").value = "";
+  document.getElementById("date").value = "";
+  document.getElementById("capacity").value = "";
+
+  render();
+}
+
+function deleteEvent(i) {
+  const events = getEvents();
+  events.splice(i, 1);
+  saveEvents(events);
+  render();
+}
+
+function render() {
+  const events = getEvents();
+  const list = document.getElementById("list");
+
+  list.innerHTML = "";
+
+  events.forEach((e, i) => {
+
+    let rows = e.volunteers.map(v => `
+      <tr>
+        <td>${v.name}</td>
+        <td>${v.email}</td>
+        <td>${v.phone}</td>
+      </tr>
+    `).join("");
+
+    list.innerHTML += `
+      <div class="card">
+        <h3>${e.name}</h3>
+        <p>${e.date}</p>
+        <p>${e.volunteers.length} / ${e.capacity}</p>
+
+        <button onclick="deleteEvent(${i})">Delete</button>
+
+        ${e.volunteers.length >= e.capacity ? "<span class='full'>FULL</span>" : ""}
+
+        <table>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+          </tr>
+          ${rows || "<tr><td colspan='3'>No volunteers</td></tr>"}
+        </table>
+      </div>
+    `;
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
